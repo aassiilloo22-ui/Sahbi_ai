@@ -71,9 +71,15 @@ class MainActivity : ComponentActivity() {
 
     private fun say(text: String) { tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sahbi-${System.currentTimeMillis()}") }
 
+    private fun releaseSpeechRecognizer() {
+        speechRecognizer?.cancel()
+        speechRecognizer?.destroy()
+        speechRecognizer = null
+    }
+
     private fun startListening(onText: (String) -> Unit) {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { say("التعرّف على الصوت موش متوفر في التليفون هذا"); return }
-        speechRecognizer?.destroy()
+        releaseSpeechRecognizer()
         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
         speechRecognizer?.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {}
@@ -81,9 +87,13 @@ class MainActivity : ComponentActivity() {
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
-            override fun onError(error: Int) { say("ما فهمتش، عاود احكيلي") }
+            override fun onError(error: Int) {
+                releaseSpeechRecognizer()
+                say("ما فهمتش، عاود احكيلي")
+            }
             override fun onResults(results: Bundle?) {
                 val words = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                releaseSpeechRecognizer()
                 if (!words.isNullOrBlank()) onText(words)
             }
             override fun onPartialResults(partialResults: Bundle?) {}
@@ -98,8 +108,15 @@ class MainActivity : ComponentActivity() {
         speechRecognizer?.startListening(intent)
     }
 
+    override fun onStop() {
+        // Do not keep the microphone or speech output active after the app leaves the foreground.
+        releaseSpeechRecognizer()
+        tts?.stop()
+        super.onStop()
+    }
+
     override fun onDestroy() {
-        speechRecognizer?.destroy()
+        releaseSpeechRecognizer()
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()
