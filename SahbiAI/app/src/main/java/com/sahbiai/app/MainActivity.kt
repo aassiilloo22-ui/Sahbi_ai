@@ -1,9 +1,12 @@
 package com.sahbiai.app
 
 import android.Manifest
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Build
+import android.provider.Settings
 import android.view.View
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -185,6 +188,23 @@ private fun SettingsPage(onBack: () -> Unit) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = Color.White) }
             Text("إعدادات الذكاء الاصطناعي", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
+        Text("واجهة الهاتف الرئيسية", color = Color(0xFFD5B8FF), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("تنجم تختار Sahbi AI كشاشة Home. Android يبقى أساس الهاتف، أما Assiliano تولّي الواجهة اللي ترجع لها بزر Home.", color = Color.White)
+        OutlinedButton(
+            onClick = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val roleManager = context.getSystemService(RoleManager::class.java)
+                    if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                        context.startActivity(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                    } else {
+                        context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                    }
+                } else {
+                    context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("اختيار Sahbi AI كشاشة Home") }
         Text("ربط Gemini", color = Color(0xFFD5B8FF), fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Text("حطّ مفتاح Gemini API متاعك. يتخزّن مشفّر على الهاتف، أما الأفضل للإصدار التجاري تمرير الطلبات عبر خادم خاص لحماية المفتاح.", color = Color.White)
         OutlinedTextField(value = apiKey, onValueChange = { apiKey = it; saved = false }, modifier = Modifier.fillMaxWidth(),
