@@ -18,9 +18,9 @@ object SecureKeyStore {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey(ALIAS, null) as? SecretKey)?.let { return it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        generator.init(KeyGenParameterSpec.Builder(ALIAS,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+        generator.init(KeyGenParameterSpec.Builder(
+            ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setRandomizedEncryptionRequired(true).build())
         return generator.generateKey()
@@ -39,12 +39,18 @@ object SecureKeyStore {
             .putString(KEY_VALUE, Base64.encodeToString(packed, Base64.NO_WRAP)).apply()
     }
 
-    fun load(context: android.content.Context): String = try {
-        val packed = context.getSharedPreferences(PREFS, 0).getString(KEY_VALUE, null) ?: return ""
-        val bytes = Base64.decode(packed, Base64.NO_WRAP)
-        if (bytes.size <= 12) return ""
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
-        String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8)
-    } catch (_: Exception) { "" }
+    fun load(context: android.content.Context): String {
+        return try {
+            val packed = context.getSharedPreferences(PREFS, 0).getString(KEY_VALUE, null) ?: return ""
+            val bytes = Base64.decode(packed, Base64.NO_WRAP)
+            if (bytes.size <= 12) return ""
+            val iv = bytes.copyOfRange(0, 12)
+            val encrypted = bytes.copyOfRange(12, bytes.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, iv))
+            String(cipher.doFinal(encrypted), Charsets.UTF_8)
+        } catch (_: Exception) {
+            ""
+        }
+    }
 }
