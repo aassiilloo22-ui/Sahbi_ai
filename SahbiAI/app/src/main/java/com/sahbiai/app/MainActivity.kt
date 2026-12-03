@@ -127,9 +127,10 @@ private fun SahbiApp(onSpeak: (String) -> Unit, onListen: ((String) -> Unit) -> 
     }
     if (page == "home") {
         ReferenceHome(onChat = { page = "chat" }, onMic = { requestMic() },
-            onFeature = { label -> if (label == "الإعدادات") page = "settings" else onSpeak("قسم $label، مازال قيد التطوير") },
+            onFeature = { label -> when (label) { "الإعدادات" -> page = "settings"; "اختيار المحرك" -> page = "avatar3d"; else -> onSpeak("قسم $label، مازال قيد التطوير") } },
             onInfo = { onSpeak("Sahbi AI، المساعد الذكي Assiliano باللهجة التونسية") })
     } else if (page == "settings") SettingsPage(onBack = { page = "home" })
+    else if (page == "avatar3d") Assiliano3DStage(onBack = { page = "home" })
     else ChatPage(onBack = { page = "home" }, onSpeak = onSpeak, onMic = { callback ->
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) onListen(callback)
         else { pendingVoiceCallback = callback; permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
