@@ -126,7 +126,7 @@ private fun SahbiApp(onSpeak: (String) -> Unit, onListen: ((String) -> Unit) -> 
         } else { pendingVoiceCallback = null; permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
     }
     if (page == "home") {
-        ReferenceHome(onChat = { page = "chat" }, onMic = { requestMic() },
+        ReferenceHome(onChat = { page = "chat" }, onMic = { page = "chat" },
             onFeature = { label -> when (label) { "الإعدادات" -> page = "settings"; "اختيار المحرك" -> page = "avatar3d"; else -> onSpeak("قسم $label، مازال قيد التطوير") } },
             onInfo = { onSpeak("Sahbi AI، المساعد الذكي Assiliano باللهجة التونسية") })
     } else if (page == "settings") SettingsPage(onBack = { page = "home" })
@@ -169,7 +169,7 @@ private fun SettingsPage(onBack: () -> Unit) {
             Text("إعدادات الذكاء الاصطناعي", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         Text("ربط Gemini", color = Color(0xFFD5B8FF), fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        Text("حطّ مفتاح Gemini API متاعك. المفتاح يتخزّن مشفّر في الهاتف وما يتحطّش في ملفات المشروع.", color = Color.White)
+        Text("حطّ مفتاح Gemini API متاعك. يتخزّن مشفّر على الهاتف، أما الأفضل للإصدار التجاري تمرير الطلبات عبر خادم خاص لحماية المفتاح.", color = Color.White)
         OutlinedTextField(value = apiKey, onValueChange = { apiKey = it; saved = false }, modifier = Modifier.fillMaxWidth(),
             label = { Text("Gemini API Key") }, placeholder = { Text("ألصق المفتاح هنا") }, singleLine = true,
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
@@ -179,7 +179,7 @@ private fun SettingsPage(onBack: () -> Unit) {
         Button(onClick = { SecureKeyStore.save(context, apiKey); saved = true }, modifier = Modifier.fillMaxWidth()) { Text("حفظ المفتاح بأمان") }
         if (saved) Text("تم حفظ المفتاح مشفّر في هذا الهاتف.", color = Color(0xFF9BE7B0))
         Text("تنجم تعمل مفتاح من Google AI Studio. استعمال API ينجم يكون عليه تسعير وحدود حسب حسابك.", color = Color.LightGray, fontSize = 12.sp)
-        Text("المحرّك: Gemini 4 Hydrogen", color = Color(0xFFD5B8FF), fontSize = 12.sp)
+        Text("المحرّك: Gemini 4 Hydrogen • generateContent", color = Color(0xFFD5B8FF), fontSize = 12.sp)
         TextButton(onClick = { apiKey = ""; SecureKeyStore.save(context, ""); saved = true }) { Text("مسح المفتاح من الهاتف", color = Color(0xFFFFB4AB)) }
     }
 }
