@@ -11,6 +11,27 @@ rigged 3D companion. The PNG remains the visual reference; it is not itself a 3D
 - A consistent face, hairstyle, proportions, and palette matching the approved reference.
 - Mobile-optimized polygon count, textures, and lighting.
 
+
+## Concrete mobile asset contract (for the approved character)
+Place the final asset at `app/src/main/assets/models/assiliano.glb`.
+Use glTF 2.0 binary GLB with embedded textures and a single humanoid skeleton:
+- Character stands upright with both feet at ground origin; target height about 1.7 m.
+- Keep the whole body in frame in portrait orientation; do not crop the head, hands, legs, or shoes.
+- Use a mobile-friendly mesh (preferably 30k–70k triangles), 1K/2K PBR textures, and compressed textures where supported.
+- Include named animation clips: `Idle`, `Talk`, `Smile`, `Laugh`, `Wave`, `Sit`, `Stand`, `Walk`, `Dance`, `TurnLeft`, `TurnRight`.
+- Include facial morph targets for blink and visemes (at least AA, EE, OO, FV, MBP) for later lip sync.
+- Keep outfit pieces as separate skinned meshes or material variants, not baked into one inseparable mesh.
+- Preserve the approved reference's face, long wavy brown hair, proportions, accessories, red top, black skirt, and shoes. Do not replace it with a stock avatar.
+
+## Implemented renderer baseline
+- Android uses `io.github.sceneview:sceneview:4.18.0` (Filament), selected because the project remains on
+  AGP 8 / Kotlin 2.2 / compileSdk 36. Newer SceneView releases require a newer Android toolchain.
+- `Assiliano3DStage.kt` opens a full-screen scene and attempts to load only
+  `models/assiliano.glb`; it does not substitute the home-screen PNG or a generic character.
+- The viewport can display a GLB and its embedded animation clips once the approved asset is supplied.
+- Build verification is tracked by the GitHub Actions APK workflow; a successful compile does not prove
+  the final avatar asset, facial lip sync, outfit swapping, or device performance.
+
 ## Runtime architecture
 1. Android avatar renderer: render the rigged GLB model in the app (SceneView/Filament or
    another maintained Android-compatible renderer, after dependency/API verification).
