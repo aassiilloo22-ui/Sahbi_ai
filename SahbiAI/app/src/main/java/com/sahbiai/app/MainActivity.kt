@@ -147,7 +147,7 @@ private fun SahbiApp(onSpeak: (String) -> Unit, onListen: ((String) -> Unit) -> 
     }
     if (page == "home") {
         ReferenceHome(onChat = { page = "chat" }, onMic = { page = "chat" },
-            onFeature = { label -> when (label) { "الإعدادات" -> page = "settings"; "اختيار المحرك" -> page = "avatar3d"; else -> onSpeak("قسم $label، مازال قيد التطوير") } },
+            onFeature = { label -> when (label) { "الإعدادات" -> page = "settings"; "اختيار المحرك" -> page = "avatar3d"; "المساعدة الذكية" -> page = "phoneApps"; else -> onSpeak("قسم $label، مازال قيد التطوير") } },
             onInfo = { onSpeak("Sahbi AI، المساعد الذكي Assiliano باللهجة التونسية") })
     } else if (page == "settings") SettingsPage(onBack = { page = "home" })
     else if (page == "avatar3d") Assiliano3DStage(onBack = { page = "home" })
@@ -288,6 +288,19 @@ private fun ChatPage(onBack: () -> Unit, onSpeak: (String) -> Unit, onMic: ((Str
         val value = raw.trim()
         if (value.isEmpty() || waiting) return
         messages.add(ChatLine(value, true)); draft = ""
+        val phoneAction = PhoneCommandRouter.handle(context, value)
+        if (phoneAction != null) {
+            messages.add(ChatLine(phoneAction, false))
+            onSpeak(phoneAction)
+            return
+        }
+        val avatarCommand = AvatarCommandParser.parse(value)
+        if (avatarCommand != null) {
+            val answer = "فهمت أمرك: ${avatarCommand.reply} أما الحركة وتبديل اللبسة فعلياً يستناو ملف الشخصية ثلاثية الأبعاد الأصلي."
+            messages.add(ChatLine(answer, false))
+            onSpeak(answer)
+            return
+        }
         val key = SecureKeyStore.load(context)
         if (key.isBlank()) {
             val answer = "باش نجاوبك بالذكاء الاصطناعي يلزمك تضيف Gemini API Key من الإعدادات. توّا تنجم تستعمل الردود المحلية الأساسية."
