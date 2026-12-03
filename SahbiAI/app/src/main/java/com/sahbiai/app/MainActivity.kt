@@ -151,6 +151,7 @@ private fun SahbiApp(onSpeak: (String) -> Unit, onListen: ((String) -> Unit) -> 
             onInfo = { onSpeak("Sahbi AI، المساعد الذكي Assiliano باللهجة التونسية") })
     } else if (page == "settings") SettingsPage(onBack = { page = "home" })
     else if (page == "avatar3d") Assiliano3DStage(onBack = { page = "home" })
+    else if (page == "phoneApps") PhoneAppsPage(onBack = { page = "home" })
     else ChatPage(onBack = { page = "home" }, onSpeak = onSpeak, onMic = { callback ->
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) onListen(callback)
         else { pendingVoiceCallback = callback; permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
@@ -172,6 +173,62 @@ private fun ReferenceHome(onChat: () -> Unit, onMic: () -> Unit, onFeature: (Str
         TouchZone(Modifier.offset(x = maxWidth * 0.54f, y = maxHeight * 0.84f).size(maxWidth * 0.14f, maxHeight * 0.09f), { onFeature("الإعدادات") })
         TouchZone(Modifier.offset(x = maxWidth * 0.70f, y = maxHeight * 0.84f).size(maxWidth * 0.14f, maxHeight * 0.09f), onInfo)
         TouchZone(Modifier.offset(x = maxWidth * 0.85f, y = maxHeight * 0.84f).size(maxWidth * 0.13f, maxHeight * 0.09f), { onFeature("تقييم التطبيق") })
+    }
+}
+
+
+private data class LaunchableApp(val label: String, val launchIntent: Intent)
+
+@Composable
+private fun PhoneAppsPage(onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val apps = remember {
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        @Suppress("DEPRECATION")
+        context.packageManager.queryIntentActivities(query, 0)
+            .mapNotNull { info ->
+                val launch = context.packageManager.getLaunchIntentForPackage(info.activityInfo.packageName)
+                if (launch == null) null else LaunchableApp(
+                    info.loadLabel(context.packageManager).toString(),
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+            .distinctBy { it.label.lowercase() }
+            .sortedBy { it.label.lowercase() }
+    }
+    Column(
+        Modifier.fillMaxSize().background(Page).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = Color.White)
+            }
+            Text("تطبيقات الهاتف", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("اختار التطبيق اللي تحب Assiliano تفتحو. بعض تطبيقات النظام ما تظهرش حسب قيود Android.", color = Color.LightGray, fontSize = 13.sp)
+        if (apps.isEmpty()) {
+            Text("ما لقيتش تطبيقات قابلة للفتح.", color = Color.White)
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(apps) { app ->
+                    Surface(
+                        color = Color(0xFF30213F),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            runCatching { context.startActivity(app.launchIntent) }
+                        }
+                    ) {
+                        Text(
+                            app.label,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            fontSize = 16.sp
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
