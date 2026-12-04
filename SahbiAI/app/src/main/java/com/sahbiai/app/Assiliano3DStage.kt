@@ -16,17 +16,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sceneview.SceneView
+import io.github.sceneview.node.ModelNode
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberModelInstance
 import io.github.sceneview.rememberModelLoader
 
 private const val ASSILIANO_MODEL_PATH = "models/assiliano.glb"
 
-/**
- * Full-screen Filament stage.
- * The 3D engine is created only when the approved model asset exists.
- * Automatic looping animation is disabled to avoid unnecessary continuous GPU work.
- */
+/** Full-screen Filament renderer for the bundled Assiliano GLB character. */
 @Composable
 fun Assiliano3DStage(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
@@ -43,14 +40,14 @@ fun Assiliano3DStage(onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    "محرك Assiliano جاهز",
+                    "ملف الشخصية ثلاثية الأبعاد موش موجود",
                     color = Color.White,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    "باش تظهر الشخصية كاملة وتتحرك، يلزم ملفها الأصلي ثلاثي الأبعاد assiliano.glb. ما حطّيناش شخصية أخرى مكانها.",
+                    "عاود بناء التطبيق مع خطوة توليد assiliano.glb الموجودة في المشروع.",
                     color = Color(0xFFE0D4EF),
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center
@@ -70,7 +67,7 @@ fun Assiliano3DStage(onBack: () -> Unit) {
                     ModelNode(
                         modelInstance = instance,
                         scaleToUnits = 1.7f,
-                        autoAnimate = false
+                        autoAnimate = true
                     )
                 }
             }
